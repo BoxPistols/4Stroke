@@ -41,9 +41,9 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(100);
 
       // Verify a new mandara is created (URL should have id parameter)
-      await page.waitForURL(/\?id=mandara_/);
+      await page.waitForURL(/\?id=(board|mandara)_/);
       const url = page.url();
-      expect(url).toContain('?id=mandara_');
+      expect(url).toMatch(/\?id=(board|mandara)_/);
     });
 
     test('1.2 Enter title and verify auto-save', async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(200);
 
       // Verify tag is displayed
-      const tag = page.locator('.tag-item').filter({ hasText: 'ビジネス' });
+      const tag = page.locator('#tags-container .tag').filter({ hasText: 'ビジネス' });
       await expect(tag).toBeVisible();
 
       // Verify tag is saved
@@ -142,7 +142,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
 
       // Verify all tags are displayed
       for (const tag of tags) {
-        const tagElement = page.locator('.tag-item').filter({ hasText: tag });
+        const tagElement = page.locator('#tags-container .tag').filter({ hasText: tag });
         await expect(tagElement).toBeVisible();
       }
 
@@ -168,13 +168,13 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(100);
 
       // Remove the first tag
-      const removeBtn = page.locator('.tag-item').first().locator('.tag-remove-btn');
+      const removeBtn = page.locator('#tags-container .tag').first().locator('.tag-remove');
       await removeBtn.click();
 
       await page.waitForTimeout(200);
 
       // Verify tag count is reduced
-      const count = await page.locator('.tag-item').count();
+      const count = await page.locator('#tags-container .tag').count();
       expect(count).toBe(1);
 
       // Verify in localStorage
@@ -276,7 +276,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(100);
 
       // Remove first TODO
-      const removeBtn = page.locator('.todo-item').first().locator('.todo-remove-btn');
+      const removeBtn = page.locator('.todo-item').first().locator('.todo-remove');
       await removeBtn.click();
       await page.waitForTimeout(200);
 
@@ -316,7 +316,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
 
       // Get the URL with ID
       const urlBefore = page.url();
-      expect(urlBefore).toContain('?id=mandara_');
+      expect(urlBefore).toMatch(/\?id=(board|mandara)_/);
 
       // Reload the page
       await page.reload();
@@ -326,7 +326,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await expect(page.locator('#cell-5')).toHaveValue('中心データ');
       await expect(page.locator('#mandara-memo')).toHaveValue('メモテスト');
 
-      const tag = page.locator('.tag-item').filter({ hasText: 'タグ1' });
+      const tag = page.locator('#tags-container .tag').filter({ hasText: 'タグ1' });
       await expect(tag).toBeVisible();
 
       const todo = page.locator('.todo-item').filter({ hasText: 'TODO1' });
@@ -345,9 +345,9 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await waitForAutoSave();
 
       // Check URL has id parameter
-      await page.waitForURL(/\?id=mandara_/);
+      await page.waitForURL(/\?id=(board|mandara)_/);
       const url = page.url();
-      expect(url).toMatch(/\?id=mandara_\d+/);
+      expect(url).toMatch(/\?id=(board|mandara)_\d+/);
     });
   });
 
@@ -369,7 +369,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await expect(listView).not.toHaveClass(/is-hidden/);
 
       // Verify at least one mandara is in the list
-      const items = page.locator('.mandara-list-item');
+      const items = page.locator('.mandara-card');
       await expect(items).toHaveCount(1);
     });
 
@@ -396,7 +396,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(300);
 
       // Verify filtered results
-      const items = page.locator('.mandara-list-item').filter({ hasText: '検索テスト1' });
+      const items = page.locator('.mandara-card').filter({ hasText: '検索テスト1' });
       await expect(items).toHaveCount(1);
     });
 
@@ -422,7 +422,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.waitForTimeout(200);
 
       // Get first item title
-      const firstItem = page.locator('.mandara-list-item').first();
+      const firstItem = page.locator('.mandara-card').first();
       await expect(firstItem).toContainText('Apple');
     });
   });
@@ -436,15 +436,13 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await page.locator('#mandara-title').fill('削除テスト');
       await waitForAutoSave();
 
-      // Set up dialog handler
-      page.on('dialog', async dialog => {
-        expect(dialog.message()).toContain('削除');
-        await dialog.accept();
-      });
-
-      // Click delete button
+      // Click delete button and confirm in in-app modal
       const deleteBtn = page.locator('#delete-mandara-btn');
       await deleteBtn.click();
+
+      const confirmOkBtn = page.locator('#app-confirm-modal .confirm-modal-ok');
+      await expect(confirmOkBtn).toBeVisible();
+      await confirmOkBtn.click();
 
       await page.waitForTimeout(500);
 
@@ -535,7 +533,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       const tagInput = page.locator('#tag-input');
       await tagInput.press('Enter');
 
-      const tagCount = await page.locator('.tag-item').count();
+      const tagCount = await page.locator('#tags-container .tag').count();
       expect(tagCount).toBe(0);
     });
 
@@ -561,7 +559,7 @@ test.describe('Mandara Feature - Comprehensive Tests', () => {
       await tagInput.press('Enter');
       await page.waitForTimeout(100);
 
-      const tagCount = await page.locator('.tag-item').count();
+      const tagCount = await page.locator('#tags-container .tag').count();
       expect(tagCount).toBe(1);
     });
 

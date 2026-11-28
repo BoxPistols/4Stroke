@@ -996,6 +996,7 @@ input.stroke-title:focus {
 .garages .garage-strokes {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns-desktop), 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--grid-gap);
   margin: var(--spacing-md) 0;
   width: 100%;
@@ -1008,6 +1009,8 @@ input.stroke-title:focus {
   width: 100%;
   max-width: 100%;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   margin: 0;
   padding: var(--spacing-vh-sm) var(--spacing-vw-sm);
   box-sizing: border-box;
@@ -1307,16 +1310,31 @@ input.stroke-title:focus {
 
 .markdown-preview {
   flex: 1;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   width: 100%;
   max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
   margin: auto;
   padding: 0.5ch 1ch;
   box-sizing: border-box;
   transition: 0.15s;
   border: 2px solid currentColor !important;
   border-radius: 8px;
-  background-color: rgba(0, 0, 0, 0.35);
+  background-color: rgba(6, 8, 18, 0.28);
+}
+@media (max-width: 1024px) {
+  .markdown-preview {
+    max-height: 360px;
+  }
+}
+@media (max-width: 768px) {
+  .markdown-preview {
+    max-height: 240px;
+  }
+}
+.markdown-preview {
   font-family: YakuHanRP, "M PLUS Rounded 1c", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   font-size: 0.9em;
   line-height: 1.6;

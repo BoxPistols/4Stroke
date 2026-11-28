@@ -37,9 +37,12 @@
 .markdown-preview {
   // Match textarea flex behavior
   flex: 1;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   width: 100%;
   max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
   margin: auto;
   padding: 0.5ch 1ch;
   box-sizing: border-box;
@@ -48,7 +51,15 @@
   transition: 0.15s;
   border: 2px solid currentColor !important;
   border-radius: 8px;
-  background-color: rgba(#000, 0.35);
+  background-color: rgba(6, 8, 18, 0.28);
+
+  @media (max-width: 1024px) {
+    max-height: 360px;
+  }
+
+  @media (max-width: 768px) {
+    max-height: 240px;
+  }
 
   // Typography
   font-family: YakuHanRP, "M PLUS Rounded 1c", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
