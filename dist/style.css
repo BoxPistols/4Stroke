@@ -2707,6 +2707,51 @@ body[data-sidebar-size=wide] .mandara-content {
   }
 }
 
+.cell-drag-handle {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+.mandara-cell-wrap:hover .cell-drag-handle, .mandara-cell-wrap:focus-within .cell-drag-handle {
+  opacity: 1;
+}
+.cell-drag-handle:hover {
+  color: var(--color4);
+  background: rgba(102, 217, 239, 0.16);
+}
+.cell-drag-handle:active {
+  cursor: grabbing;
+}
+@media (hover: none) {
+  .cell-drag-handle {
+    opacity: 0.75;
+  }
+}
+
+.mandara-cell-wrap.dragging {
+  opacity: 0.55;
+  transform: scale(0.98);
+}
+
+.mandara-cell-wrap.drag-over .mandara-cell {
+  border-color: var(--color4);
+  background: rgba(102, 217, 239, 0.14);
+  box-shadow: 0 0 16px rgba(102, 217, 239, 0.3);
+}
+
 body[data-cell-font-size=small] {
   --mandara-cell-font-size: 15px;
   --mandara-cell-placeholder-font-size: 13px;
@@ -3215,7 +3260,9 @@ body[data-cell-font-size=large] {
   box-shadow: var(--shadow-focus);
 }
 .list-controls .sort-select {
-  flex-shrink: 1;
+  width: auto;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 .list-controls .sort-select option {
   background: #2a2a2a;

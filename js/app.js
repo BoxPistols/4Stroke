@@ -31,6 +31,7 @@ import { initMarkdownRenderer } from './markdown-renderer.js';
 // Utilities import
 import { TIMINGS, BREAKPOINTS, FEATURES, GARAGE } from './constants.js';
 import { debounce } from './utils/debounce.js';
+import { confirmDialog } from './utils/confirm-dialog.js';
 import { DOM, showAutoSaveMessage } from './utils/dom-cache.js';
 // Note: numberToGarageId and getNotePosition are no longer needed here
 // as we use getGarageDataIdFromPosition for garage order mapping
@@ -237,11 +238,16 @@ document.addEventListener("DOMContentLoaded", async function () {
       btn.addEventListener("click", async () => {
         const textarea = textareas[i];
         if (!textarea.value) {
-          alert("Nothing to delete");
           return;
         }
 
-        if (confirm("Delete this stroke?")) {
+        const ok = await confirmDialog("Delete this stroke?", {
+          title: "Delete Stroke",
+          confirmLabel: "Delete",
+          cancelLabel: "Cancel",
+          danger: true,
+        });
+        if (ok) {
           // Get the data garage ID from UI position using garageOrder mapping
           const garageId = getGarageDataIdFromPosition(uiPosition);
           const fieldKey = `stroke${strokeNum}`;
@@ -250,13 +256,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             await Storage.deleteStroke(userId, garageId, fieldKey);
             textarea.value = "";
             showAutoSaveMessage();
-            alert("Deleted");
           } catch (error) {
             console.error('[ERROR] Delete failed:', error);
-            alert('Delete failed');
           }
-        } else {
-          alert("Cancelled");
         }
       });
     });
@@ -275,11 +277,16 @@ document.addEventListener("DOMContentLoaded", async function () {
       btn.addEventListener("click", async () => {
         const titleInput = btn.previousElementSibling;
         if (!titleInput.value) {
-          alert("Nothing to delete");
           return;
         }
 
-        if (confirm(`Delete "${titleInput.value}"?`)) {
+        const ok = await confirmDialog(`Delete "${titleInput.value}"?`, {
+          title: "Delete Title",
+          confirmLabel: "Delete",
+          cancelLabel: "Cancel",
+          danger: true,
+        });
+        if (ok) {
           // Get the data garage ID from UI position using garageOrder mapping
           const garageId = getGarageDataIdFromPosition(uiPosition);
 
@@ -287,13 +294,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             await Storage.saveTitle(userId, garageId, '');
             titleInput.value = "";
             showAutoSaveMessage();
-            alert("Deleted");
           } catch (error) {
             console.error('[ERROR] Title delete failed:', error);
-            alert('Delete failed');
           }
-        } else {
-          alert("Cancelled");
         }
       });
     });
@@ -316,7 +319,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         const garageId = getGarageDataIdFromPosition(uiPosition);
         const garageLetter = garageId.replace('garage', '');
 
-        if (confirm(`Delete GARAGE-${garageLetter}?`)) {
+        const ok = await confirmDialog(`Delete GARAGE-${garageLetter}?`, {
+          title: "Delete Garage",
+          confirmLabel: "Delete",
+          cancelLabel: "Cancel",
+          danger: true,
+        });
+        if (ok) {
           try {
             await Storage.deleteGarage(userId, garageId);
 
@@ -332,13 +341,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
 
             showAutoSaveMessage();
-            alert("Deleted");
           } catch (error) {
             console.error('[ERROR] Garage delete failed:', error);
-            alert('Delete failed');
           }
-        } else {
-          alert("Cancelled");
         }
       });
     });

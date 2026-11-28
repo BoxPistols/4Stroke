@@ -17,6 +17,7 @@ import {
   buildBackupFilename,
 } from "./board-io.js";
 import { boardToMarkdown } from "./board-md.js";
+import { confirmDialog } from "./utils/confirm-dialog.js";
 
 const IMPORT_ERROR_MESSAGES = {
   INVALID_JSON: "JSONファイルを読み取れませんでした",
@@ -91,12 +92,17 @@ export function createDataActions(deps) {
 
     console.log("[INFO] Attempting to delete mandara:", currentMandara.id);
 
-    if (!confirm(`「${currentMandara.title || "無題"}」を削除しますか？`)) {
+    const ok = await confirmDialog(
+      `「${currentMandara.title || "無題"}」を削除しますか？`,
+      { title: "削除の確認", confirmLabel: "削除", danger: true }
+    );
+    if (!ok) {
       console.log("[INFO] Delete cancelled by user");
       return;
     }
 
     try {
+      clearPendingSave();
       await Storage.deleteMandara(getCurrentUserId(), currentMandara.id);
       console.log("[SUCCESS] Deleted mandara:", currentMandara.id);
       showToast("削除しました");
@@ -106,7 +112,7 @@ export function createDataActions(deps) {
       await loadFirstOrCreateNew();
     } catch (error) {
       console.error("[ERROR] Failed to delete mandara:", error);
-      alert("削除に失敗しました");
+      showToast("削除に失敗しました");
     }
   }
 
@@ -115,73 +121,85 @@ export function createDataActions(deps) {
     const mandara = getAllMandaras().find((m) => m.id === mandaraId);
     if (!mandara) return;
 
-    if (!confirm(`「${mandara.title || "無題"}」を削除しますか？`)) return;
+    const ok = await confirmDialog(
+      `「${mandara.title || "無題"}」を削除しますか？`,
+      { title: "削除の確認", confirmLabel: "削除", danger: true }
+    );
+    if (!ok) return;
 
     try {
+      const currentMandara = getCurrentMandara();
+      const deletingCurrent = currentMandara && currentMandara.id === mandaraId;
+      if (deletingCurrent) clearPendingSave();
+
       await Storage.deleteMandara(getCurrentUserId(), mandaraId);
       showToast("削除しました");
       await loadAllMandaras();
       await loadMandaraOrder();
-      rerenderList();
-      const currentMandara = getCurrentMandara();
-      if (currentMandara && currentMandara.id === mandaraId) {
+      if (deletingCurrent) {
         await loadFirstOrCreateNew();
       }
+      rerenderList();
     } catch (error) {
       console.error("[ERROR] Failed to delete mandara:", error);
-      alert("削除に失敗しました");
+      showToast("削除に失敗しました");
     }
   }
 
-  async function deleteMandaras(mandaraIds) {
+  async function deleteMandaras(mandaraIds, { skipConfirm = false } = {}) {
     if (mandaraIds.length === 0) return;
 
-    if (!confirm(`${mandaraIds.length}件のマンダラを削除しますか？`)) return;
+    if (!skipConfirm) {
+      const ok = await confirmDialog(
+        `${mandaraIds.length}件のマンダラを削除しますか？`,
+        { title: "一括削除の確認", confirmLabel: "削除", danger: true }
+      );
+      if (!ok) return;
+    }
 
     try {
+      const currentMandara = getCurrentMandara();
+      const deletingCurrent =
+        currentMandara && mandaraIds.includes(currentMandara.id);
+      if (deletingCurrent) clearPendingSave();
+
       await Storage.deleteMandaras(getCurrentUserId(), mandaraIds);
       showToast(`${mandaraIds.length}件削除しました`);
       await loadAllMandaras();
       await loadMandaraOrder();
-      rerenderList();
-      const currentMandara = getCurrentMandara();
-      if (currentMandara && mandaraIds.includes(currentMandara.id)) {
+      if (deletingCurrent) {
         await loadFirstOrCreateNew();
       }
+      rerenderList();
     } catch (error) {
       console.error("[ERROR] Failed to delete mandaras:", error);
-      alert("削除に失敗しました");
+      showToast("削除に失敗しました");
     }
   }
 
   async function deleteAllMandaras() {
     const allMandaras = getAllMandaras();
     if (allMandaras.length === 0) {
-      alert("削除するマンダラがありません");
+      showToast("削除するマンダラがありません");
       return;
     }
 
     const count = allMandaras.length;
-    if (
-      !confirm(
-        `全${count}件のマンダラを削除しますか？\n\nこの操作は取り消せません。`
-      )
-    ) {
+    const ok = await confirmDialog(
+      `全${count}件のマンダラを削除しますか？\nこの操作は取り消せません。`,
+      { title: "全件削除の確認", confirmLabel: "全て削除", danger: true }
+    );
+    if (!ok) {
       console.log("[INFO] Delete all cancelled by user");
-      return;
-    }
-
-    if (!confirm("本当に全てのマンダラを削除しますか？")) {
-      console.log("[INFO] Delete all cancelled by user (2nd confirm)");
       return;
     }
 
     try {
       const ids = allMandaras.map((m) => m.id);
-      await deleteMandaras(ids);
+      await deleteMandaras(ids, { skipConfirm: true });
     } catch (error) {
       console.error("[ERROR] Failed to delete all mandaras:", error);
-      alert("削除に失敗しました");
+      showToast("削除に失敗しました");
     }
   }
 
@@ -265,14 +283,14 @@ export function createDataActions(deps) {
       return;
     }
 
-    if (
-      !confirm(
-        `${added.length}件を追加、${updated.length}件を更新します。` +
-          (skipped.length > 0
-            ? `\n(${skipped.length}件は既存の方が新しいためスキップ)`
-            : "")
-      )
-    ) {
+    const ok = await confirmDialog(
+      `${added.length}件を追加、${updated.length}件を更新します。` +
+        (skipped.length > 0
+          ? `\n(${skipped.length}件は既存の方が新しいためスキップ)`
+          : ""),
+      { title: "JSONインポートの確認", confirmLabel: "取り込む" }
+    );
+    if (!ok) {
       return;
     }
 
@@ -313,6 +331,7 @@ export function createDataActions(deps) {
     exportCurrentBoardAsMarkdown,
     handleImportedBoard,
     importFromJsonFile,
+    showToast,
   };
 }
 
@@ -337,7 +356,7 @@ export function wireDataActionButtons(actions) {
       const checkboxes = document.querySelectorAll(".card-checkbox:checked");
       const ids = Array.from(checkboxes).map((cb) => cb.dataset.id);
       if (ids.length === 0) {
-        alert("削除するマンダラを選択してください");
+        actions.showToast?.("削除するマンダラを選択してください");
         return;
       }
       await actions.deleteMandaras(ids);

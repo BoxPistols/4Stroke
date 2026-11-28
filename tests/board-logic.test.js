@@ -19,6 +19,7 @@ import {
   expandCell,
   createParentGrid,
   setCellText,
+  swapCells,
   removeGridSubtree,
   validateBoard,
   projectRootCells,
@@ -472,5 +473,33 @@ describe("validateBoard", () => {
     const child = expandCell(board, root.id, firstPerimeterCellId(root));
     child.parentCellId = root.centerCellId; // わざと不整合に
     expect(validateBoard(board)).toContain(`BROKEN_BACKLINK: ${child.id}`);
+  });
+});
+
+describe("swapCells", () => {
+  it("swaps two perimeter cells and preserves childGridId & backlinks", () => {
+    const board = createBoard("root");
+    const root = getGrid(board, board.rootGridId);
+    const idA = root.cellIds[0];
+    const idB = root.cellIds[1];
+    setCellText(board, root.id, idA, "A");
+    setCellText(board, root.id, idB, "B");
+    const childA = expandCell(board, root.id, idA);
+
+    expect(swapCells(board, root.id, idA, idB)).toBe(true);
+    expect(root.cellIds[0]).toBe(idB);
+    expect(root.cellIds[1]).toBe(idA);
+    expect(root.cells[idA].childGridId).toBe(childA.id);
+    expect(childA.parentCellId).toBe(idA);
+    expect(validateBoard(board)).toEqual([]);
+  });
+
+  it("rejects swapping the center cell or same/unknown cell", () => {
+    const board = createBoard("root");
+    const root = getGrid(board, board.rootGridId);
+    const idA = root.cellIds[0];
+    expect(swapCells(board, root.id, idA, root.centerCellId)).toBe(false);
+    expect(swapCells(board, root.id, idA, idA)).toBe(false);
+    expect(swapCells(board, root.id, idA, "missing")).toBe(false);
   });
 });

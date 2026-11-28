@@ -15,6 +15,7 @@ import {
 } from "./mandara-logic.js";
 import { setupTodoDragAndDrop } from "./todo-drag.js";
 import { isImeComposing } from "./utils/keyboard.js";
+import { confirmDialog } from "./utils/confirm-dialog.js";
 
 /**
  * context: {
@@ -62,7 +63,7 @@ export function createTagsTodosUI(context) {
     }
   }
 
-  function editTag(index) {
+  async function editTag(index) {
     const currentMandara = context.getCurrentMandara();
     if (!currentMandara || !currentMandara.tags) return;
     const oldTag = currentMandara.tags[index];
@@ -72,7 +73,9 @@ export function createTagsTodosUI(context) {
         renderTags();
         context.saveCurrentMandara();
       } else if (newTag !== null && newTag.trim() === "") {
-        if (confirm("タグを削除しますか？")) removeTag(oldTag);
+        if (await confirmDialog("タグを削除しますか？", { title: "削除の確認", confirmLabel: "削除", danger: true })) {
+          removeTag(oldTag);
+        }
       }
     } catch (e) {
       if (e.message === "DUPLICATE_TAG") alert("そのタグは既に存在します");
@@ -151,7 +154,7 @@ export function createTagsTodosUI(context) {
     }
   }
 
-  function editTodo(id) {
+  async function editTodo(id) {
     const currentMandara = context.getCurrentMandara();
     if (!currentMandara || !currentMandara.todos) return;
     const todo = currentMandara.todos.find((t) => t.id === id);
@@ -161,7 +164,9 @@ export function createTagsTodosUI(context) {
       renderTodos();
       context.saveCurrentMandara();
     } else if (newText !== null && newText.trim() === "") {
-      if (confirm("TODOを削除しますか？")) removeTodo(id);
+      if (await confirmDialog("TODOを削除しますか？", { title: "削除の確認", confirmLabel: "削除", danger: true })) {
+        removeTodo(id);
+      }
     }
   }
 

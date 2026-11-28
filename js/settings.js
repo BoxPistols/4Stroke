@@ -281,6 +281,23 @@ function populateSettingsForm() {
 function setupGarageSwap(container) {
   let draggedItem = null;
 
+  async function confirmAndSwapGarages(itemA, itemB) {
+    const garageId1 = itemA.dataset.garageId;
+    const garageId2 = itemB.dataset.garageId;
+    const garage1Title = itemA.querySelector('.garage-label').textContent;
+    const garage2Title = itemB.querySelector('.garage-label').textContent;
+
+    const confirmed = await showConfirmation(
+      'Swap Garage Data',
+      `Swap data between ${garage1Title} and ${garage2Title}?`
+    );
+    if (confirmed) {
+      await swapGarageData(garageId1, garageId2);
+      showToast('Garage data swapped successfully!');
+      setTimeout(() => window.location.reload(), 1000);
+    }
+  }
+
   container.querySelectorAll('.garage-order-item').forEach(item => {
     // Mouse drag events (desktop)
     item.addEventListener('dragstart', (e) => {
@@ -310,19 +327,7 @@ function setupGarageSwap(container) {
       item.classList.remove('drag-over');
 
       if (draggedItem && draggedItem !== item) {
-        const garageId1 = draggedItem.dataset.garageId;
-        const garageId2 = item.dataset.garageId;
-
-        // Confirm swap
-        const garage1Title = draggedItem.querySelector('.garage-label').textContent;
-        const garage2Title = item.querySelector('.garage-label').textContent;
-
-        if (confirm(`Swap data between:\n${garage1Title}\nand\n${garage2Title}?`)) {
-          await swapGarageData(garageId1, garageId2);
-          showToast('Garage data swapped successfully!');
-          // Reload the page to reflect changes
-          setTimeout(() => window.location.reload(), 1000);
-        }
+        await confirmAndSwapGarages(draggedItem, item);
       }
       draggedItem = null;
     });
@@ -363,17 +368,7 @@ function setupGarageSwap(container) {
       });
 
       if (targetItem && targetItem !== draggedItem) {
-        const garageId1 = draggedItem.dataset.garageId;
-        const garageId2 = targetItem.dataset.garageId;
-
-        const garage1Title = draggedItem.querySelector('.garage-label').textContent;
-        const garage2Title = targetItem.querySelector('.garage-label').textContent;
-
-        if (confirm(`Swap data between:\n${garage1Title}\nand\n${garage2Title}?`)) {
-          await swapGarageData(garageId1, garageId2);
-          showToast('Garage data swapped successfully!');
-          setTimeout(() => window.location.reload(), 1000);
-        }
+        await confirmAndSwapGarages(draggedItem, targetItem);
       }
 
       draggedItem.classList.remove('dragging');

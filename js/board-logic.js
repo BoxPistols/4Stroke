@@ -392,6 +392,32 @@ export function removeGridSubtree(board, gridId) {
   return ids;
 }
 
+/**
+ * 同一Grid内の2つの周辺セルの位置を入れ替える。
+ * cellIds 配列内の位置をスワップするため、各セルの text と childGridId
+ * (および子Gridの parentCellId 逆リンク) は一切壊れずにそのまま追随する。
+ * 中心セルは入れ替え不可。
+ */
+export function swapCells(board, gridId, cellIdA, cellIdB) {
+  if (!board || !gridId || !cellIdA || !cellIdB || cellIdA === cellIdB) {
+    return false;
+  }
+  const grid = getGrid(board, gridId);
+  if (!grid) return false;
+  if (grid.centerCellId === cellIdA || grid.centerCellId === cellIdB) {
+    return false;
+  }
+  const idxA = grid.cellIds.indexOf(cellIdA);
+  const idxB = grid.cellIds.indexOf(cellIdB);
+  if (idxA === -1 || idxB === -1) return false;
+
+  [grid.cellIds[idxA], grid.cellIds[idxB]] = [
+    grid.cellIds[idxB],
+    grid.cellIds[idxA],
+  ];
+  return true;
+}
+
 // --- 整合性チェック ---
 
 /**

@@ -18,8 +18,10 @@ import {
   expandCell,
   createParentGrid,
   setCellText,
+  swapCells,
   isGridEmpty,
 } from "./board-logic.js";
+import { setupMandaraGridDrag } from "./mandara-grid-drag.js";
 import { initImportUI } from "./mandara-import-ui.js";
 import {
   createDataActions,
@@ -234,7 +236,7 @@ function renderFocusedGrid() {
     ta.value = text;
     wrap.appendChild(ta);
 
-    // 中心マスはそのGridのテーマなので展開不可
+    // 中心マスはそのGridのテーマなので展開・入れ替え不可
     if (!isCenter) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -247,6 +249,15 @@ function renderFocusedGrid() {
       );
       btn.textContent = hasChild ? "◉" : "⤢";
       wrap.appendChild(btn);
+
+      const dragHandle = document.createElement("span");
+      dragHandle.className = "cell-drag-handle";
+      dragHandle.draggable = true;
+      dragHandle.dataset.cellId = cellId;
+      dragHandle.title = "ドラッグしてマスを入れ替え";
+      dragHandle.setAttribute("aria-label", "ドラッグしてマスを入れ替え");
+      dragHandle.textContent = "⋮⋮";
+      wrap.appendChild(dragHandle);
     }
 
     fragment.appendChild(wrap);
@@ -405,6 +416,19 @@ async function createParentAndFocus() {
   renderBreadcrumb();
   await persistBoard();
   showToast("親構造を作成しました");
+}
+
+// 同一Grid内の2つの周辺マスを入れ替えて永続化
+async function swapCellsAndPersist(fromCellId, toCellId) {
+  if (!currentMandara) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  captureUiIntoBoard();
+  if (!swapCells(currentMandara, focusGridId, fromCellId, toCellId)) return;
+  refreshCellsShadow(currentMandara);
+  renderFocusedGrid();
+  await persistBoard();
+  showToast("マスを入れ替えました");
 }
 
 
@@ -656,6 +680,7 @@ function setupEventListeners() {
         expandCellAndFocus(btn.dataset.cellId);
       }
     });
+    setupMandaraGridDrag(gridContainer, { onSwap: swapCellsAndPersist });
   }
 
   // Breadcrumb navigation (delegated)

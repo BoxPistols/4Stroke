@@ -12,6 +12,7 @@ import {
 } from "./ai-service.js";
 import { hasSharedKey } from "./ai-config.js";
 import { getRemainingUsage, DAILY_LIMIT } from "./ai-rate-limiter.js";
+import { confirmDialog } from "./utils/confirm-dialog.js";
 
 function escapeHtml(str) {
   return String(str || "")
@@ -193,8 +194,13 @@ function attachApiSettingsListeners() {
 
   // 削除
   if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      if (!confirm("保存されたAPIキーを削除しますか？")) return;
+    clearBtn.addEventListener("click", async () => {
+      const ok = await confirmDialog("保存されたAPIキーを削除しますか？", {
+        title: "APIキーの削除",
+        confirmLabel: "削除",
+        danger: true,
+      });
+      if (!ok) return;
       setApiKey("", getActiveProvider());
       showStatus(statusEl, "APIキーを削除しました", "success");
       renderApiSettings();
