@@ -299,23 +299,61 @@ describe('Markdown Renderer', () => {
       expect(isPreviewMode(textarea)).toBe(true);
     });
 
-    it.skip('should work with Ctrl key (Windows)', () => {
+    it('should toggle Preview/Edit with Cmd+E and Cmd+Shift+E on Mac (including return from Preview)', () => {
       const textarea = document.getElementById('stroke1');
       textarea.focus();
-
       expect(isPreviewMode(textarea)).toBe(false);
 
-      const event = new KeyboardEvent('keydown', {
-        key: 'M',
+      // Cmd+E -> Preview mode
+      const toPreview = new KeyboardEvent('keydown', {
+        key: 'e',
+        code: 'KeyE',
+        metaKey: true,
+        bubbles: true,
+        cancelable: true
+      });
+      expect(document.dispatchEvent(toPreview)).toBe(false);
+      expect(isPreviewMode(textarea)).toBe(true);
+
+      // Simulate focus lost to body while in Preview mode, then Cmd+Shift+E -> Edit mode
+      textarea.blur();
+      const toEdit = new KeyboardEvent('keydown', {
+        key: 'E',
+        code: 'KeyE',
+        metaKey: true,
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true
+      });
+      expect(document.dispatchEvent(toEdit)).toBe(false);
+      expect(isPreviewMode(textarea)).toBe(false);
+    });
+
+    it('should toggle Preview/Edit with Ctrl+E and Ctrl+Shift+E on Windows', () => {
+      const textarea = document.getElementById('stroke1');
+      textarea.focus();
+      expect(isPreviewMode(textarea)).toBe(false);
+
+      const toPreview = new KeyboardEvent('keydown', {
+        key: 'e',
+        code: 'KeyE',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true
+      });
+      expect(document.dispatchEvent(toPreview)).toBe(false);
+      expect(isPreviewMode(textarea)).toBe(true);
+
+      const toEdit = new KeyboardEvent('keydown', {
+        key: 'E',
+        code: 'KeyE',
         ctrlKey: true,
         shiftKey: true,
         bubbles: true,
         cancelable: true
       });
-
-      document.dispatchEvent(event);
-
-      expect(isPreviewMode(textarea)).toBe(true);
+      expect(document.dispatchEvent(toEdit)).toBe(false);
+      expect(isPreviewMode(textarea)).toBe(false);
     });
   });
 });

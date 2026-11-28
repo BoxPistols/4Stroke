@@ -15,6 +15,17 @@ marked.setOptions({
   sanitize: false     // We'll use DOMPurify instead
 });
 
+let lastActiveTextarea = null;
+let shortcutHandler = null;
+
+function isMacPlatform() {
+  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+}
+
+function getShortcutHint() {
+  return isMacPlatform() ? '⌘E / ⌘⇧E' : 'Ctrl+E / Ctrl+Shift+E';
+}
+
 /**
  * Create preview container for a textarea
  */
@@ -26,6 +37,10 @@ function createPreviewContainer(textarea) {
 
   // Match textarea's styling
   container.classList.add('stroke-preview');
+
+  container.addEventListener('click', () => {
+    lastActiveTextarea = textarea;
+  });
 
   // Insert after textarea
   textarea.parentNode.insertBefore(container, textarea.nextSibling);
@@ -51,10 +66,11 @@ function createToggleButton(textarea, preview) {
   button.className = 'markdown-toggle-btn';
   button.type = 'button';
   button.textContent = 'Preview';
-  button.title = 'Toggle Markdown Preview';
+  button.title = `Toggle Markdown Preview (${getShortcutHint()})`;
 
   button.addEventListener('click', (e) => {
     e.preventDefault();
+    lastActiveTextarea = textarea;
     togglePreview(textarea, preview, button);
   });
 
@@ -69,6 +85,7 @@ function createToggleButton(textarea, preview) {
  */
 function togglePreview(textarea, preview, button) {
   const isPreview = preview.style.display !== 'none';
+  lastActiveTextarea = textarea;
 
   if (isPreview) {
     // Switch to edit mode
@@ -76,6 +93,7 @@ function togglePreview(textarea, preview, button) {
     textarea.style.display = '';
     button.textContent = 'Preview';
     button.classList.remove('active');
+    textarea.focus();
   } else {
     // Switch to preview mode
     renderMarkdown(textarea, preview);
@@ -136,6 +154,7 @@ function processTaskLists(preview) {
  */
 export function initMarkdownRenderer() {
   const textareas = document.querySelectorAll('textarea.stroke');
+  lastActiveTextarea = null;
 
   textareas.forEach(textarea => {
     // Create preview container
@@ -143,6 +162,11 @@ export function initMarkdownRenderer() {
 
     // Create toggle button
     createToggleButton(textarea, preview);
+
+    // Track last focused stroke so shortcut works even after entering preview mode
+    textarea.addEventListener('focus', () => {
+      lastActiveTextarea = textarea;
+    });
 
     // Store reference for later use
     textarea.dataset.previewId = preview.id;
@@ -155,38 +179,47 @@ export function initMarkdownRenderer() {
 }
 
 /**
- * Setup keyboard shortcuts for toggling preview
+ * Setup keyboard shortcuts for toggling preview (Mac: Cmd, Win/Linux: Ctrl)
+ * Supports Cmd/Ctrl + E and Cmd/Ctrl + Shift + E (avoids Chrome-reserved Cmd+Shift+M/P)
  */
 function setupKeyboardShortcuts() {
-  document.addEventListener('keydown', (e) => {
-    // Cmd/Ctrl + Shift + M: Toggle preview for focused textarea
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'M') {
-      e.preventDefault();
+  if (shortcutHandler) {
+    window.removeEventListener('keydown', shortcutHandler, true);
+  }
 
-      // Find the focused textarea or the textarea in the current stroke box
-      const activeElement = document.activeElement;
-      let targetTextarea = null;
+  shortcutHandler = (e) => {
+    const isEKey = e.code === 'KeyE' || (e.key || '').toLowerCase() === 'e';
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || !isEKey) return;
 
-      if (activeElement.tagName === 'TEXTAREA' && activeElement.classList.contains('stroke')) {
-        targetTextarea = activeElement;
-      } else {
-        // Find the stroke box containing the active element
-        const strokeBox = activeElement.closest('.garage-stroke-box');
-        if (strokeBox) {
-          targetTextarea = strokeBox.querySelector('textarea.stroke');
-        }
-      }
+    // Resolve target textarea: focused textarea -> stroke box containing active element -> last active stroke
+    const activeElement = document.activeElement;
+    let targetTextarea = null;
 
-      if (targetTextarea) {
-        const preview = getPreview(targetTextarea);
-        const button = targetTextarea.closest('.garage-stroke-box')?.querySelector('.markdown-toggle-btn');
-
-        if (preview && button) {
-          togglePreview(targetTextarea, preview, button);
-        }
+    if (activeElement?.tagName === 'TEXTAREA' && activeElement.classList.contains('stroke')) {
+      targetTextarea = activeElement;
+    } else if (activeElement?.closest) {
+      const strokeBox = activeElement.closest('.garage-stroke-box');
+      if (strokeBox) {
+        targetTextarea = strokeBox.querySelector('textarea.stroke');
       }
     }
-  });
+
+    if (!targetTextarea && lastActiveTextarea && document.contains(lastActiveTextarea)) {
+      targetTextarea = lastActiveTextarea;
+    }
+
+    if (!targetTextarea) return;
+
+    const preview = getPreview(targetTextarea);
+    const button = targetTextarea.closest('.garage-stroke-box')?.querySelector('.markdown-toggle-btn');
+    if (preview && button) {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePreview(targetTextarea, preview, button);
+    }
+  };
+
+  window.addEventListener('keydown', shortcutHandler, true);
 }
 
 /**

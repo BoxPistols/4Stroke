@@ -31,6 +31,15 @@
     background: rgba(100, 200, 255, 0.3);
     border-color: rgba(100, 200, 255, 0.8);
   }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color4);
+    outline-offset: 2px;
+  }
 }
 
 // Preview container - match textarea styles exactly

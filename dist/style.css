@@ -891,11 +891,20 @@ input.stroke-title:focus {
   gap: 8px;
 }
 .clear-garage-box > input[type=button] {
-  border: none;
+  padding: 6px 14px;
+  border: 1px solid rgba(249, 38, 114, 0.5);
+  border-radius: var(--radius-sm);
   outline: none;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1333333333);
-  font-size: 1em;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(14, 16, 28, 0.5);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  filter: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
   display: flex;
   /**
     * justify-content / Horizontal ===（1st Argument）
@@ -915,6 +924,17 @@ input.stroke-title:focus {
     * Wrap = Fold at the edge -|（4th Argument）
     * @see: https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap
   */
+}
+.clear-garage-box > input[type=button]:hover {
+  background: rgba(249, 38, 114, 0.22);
+  border-color: var(--color-danger);
+  color: var(--color-white);
+  box-shadow: 0 0 12px rgba(249, 38, 114, 0.35);
+  opacity: 1;
+}
+.clear-garage-box > input[type=button]:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
 }
 
 @media only screen and (max-width: 768px) {
@@ -1307,6 +1327,13 @@ input.stroke-title:focus {
   background: rgba(100, 200, 255, 0.3);
   border-color: rgba(100, 200, 255, 0.8);
 }
+.markdown-toggle-btn:focus {
+  outline: none;
+}
+.markdown-toggle-btn:focus-visible {
+  outline: 2px solid var(--color4);
+  outline-offset: 2px;
+}
 
 .markdown-preview {
   flex: 1;
@@ -1506,14 +1533,16 @@ input.stroke-title:focus {
 }
 
 .modal-content {
-  background: linear-gradient(135deg, rgba(128, 0, 128, 0.95), rgba(0, 0, 255, 0.95));
-  border-radius: var(--radius-xl);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  background: rgba(14, 16, 28, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(102, 217, 239, 0.25);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   max-width: 600px;
   width: 90%;
   max-height: 85vh;
   overflow-y: auto;
-  animation: modalSlideIn 0.3s ease-out;
+  animation: modalSlideIn 0.2s ease-out;
 }
 
 @keyframes modalSlideIn {
@@ -1800,11 +1829,28 @@ input.stroke-title:focus {
   transform: translateY(-2px);
 }
 .btn.btn-tertiary {
-  background: rgba(0, 0, 0, 0.3);
-  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.9);
 }
 .btn.btn-tertiary:hover {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+}
+.btn.btn-danger {
+  background: rgba(249, 38, 114, 0.85);
+  border: 1px solid rgb(249, 38, 114);
+  color: white;
+}
+.btn.btn-danger:hover {
+  background: rgb(249, 38, 114);
+  box-shadow: 0 4px 12px rgba(249, 38, 114, 0.35);
+}
+.btn:focus {
+  outline: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color4);
+  outline-offset: 2px;
 }
 
 @media only screen and (max-width: 768px) {
@@ -1857,21 +1903,23 @@ input.stroke-title:focus {
   }
 }
 .confirm-modal .modal-content {
-  max-width: 450px;
+  max-width: 440px;
 }
 .confirm-modal .modal-body {
   padding: 24px;
 }
 .confirm-modal .modal-body p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
-  color: white;
-  text-align: center;
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: left;
+  white-space: pre-line;
 }
 .confirm-modal .modal-actions {
-  padding: 16px 24px 24px;
+  padding: 16px 0 0;
   gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .confirm-modal .modal-actions .btn {
   min-width: 100px;
