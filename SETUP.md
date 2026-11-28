@@ -90,17 +90,18 @@ Vercelの環境変数に以下を設定してください：
 ### 5. ローカルサーバーを起動
 
 ```bash
-# Python 3を使う場合
-python3 -m http.server 8000
+# 初回のみ依存関係をインストール
+npm ci
 
-# または Node.jsを使う場合
-npx http-server -p 8000
+# 開発サーバー + SCSSウォッチ起動 (推奨)
+nr dev
+# (nr が無い場合は npm run dev または pnpm dev)
 ```
 
 ### 6. ブラウザでアクセス
 
 ```
-http://localhost:8000/
+http://127.0.0.1:8888/
 ```
 
 ---

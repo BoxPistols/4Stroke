@@ -26,11 +26,12 @@ cp js/firebase-config.example.js js/firebase-config.js
 
 # 3. firebase-config.js を編集（Firebaseコンソールから設定をコピー）
 
-# 4. ローカルサーバーを起動
-python3 -m http.server 8000
+# 4. 依存関係をインストール & 開発サーバーを起動
+npm ci
+nr dev   # または npm run dev / pnpm dev
 
 # 5. ブラウザで開く
-# http://localhost:8000/
+# http://127.0.0.1:8888/
 ```
 
 ## 📚 ドキュメント

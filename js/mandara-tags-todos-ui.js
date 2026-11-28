@@ -95,21 +95,42 @@ export function createTagsTodosUI(context) {
     const currentMandara = context.getCurrentMandara();
     if (!container || !currentMandara) return;
 
-    container.innerHTML = "";
+    container.textContent = "";
+    const fragment = document.createDocumentFragment();
     (currentMandara.todos || []).forEach((todo, index) => {
       const todoEl = document.createElement("div");
       todoEl.className = "todo-item";
       todoEl.draggable = true;
       todoEl.dataset.index = index;
       todoEl.dataset.id = todo.id;
-      todoEl.innerHTML = `
-        <span class="todo-drag-handle" title="ドラッグして並び替え">☰</span>
-        <input type="checkbox" class="todo-checkbox" data-id="${todo.id}" ${todo.completed ? "checked" : ""}>
-        <span class="todo-text ${todo.completed ? "completed" : ""}" data-id="${todo.id}" title="Click to edit">${todo.text}</span>
-        <button type="button" class="todo-remove" data-id="${todo.id}">×</button>
-      `;
-      container.appendChild(todoEl);
+
+      const handle = document.createElement("span");
+      handle.className = "todo-drag-handle";
+      handle.title = "ドラッグして並び替え";
+      handle.textContent = "☰";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "todo-checkbox";
+      checkbox.dataset.id = todo.id;
+      checkbox.checked = Boolean(todo.completed);
+
+      const textSpan = document.createElement("span");
+      textSpan.className = todo.completed ? "todo-text completed" : "todo-text";
+      textSpan.dataset.id = todo.id;
+      textSpan.title = "Click to edit";
+      textSpan.textContent = todo.text ?? "";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "todo-remove";
+      removeBtn.dataset.id = todo.id;
+      removeBtn.textContent = "×";
+
+      todoEl.append(handle, checkbox, textSpan, removeBtn);
+      fragment.appendChild(todoEl);
     });
+    container.appendChild(fragment);
 
     setupTodoDragAndDrop(container, {
       onReorder: (fromIndex, toIndex) => {

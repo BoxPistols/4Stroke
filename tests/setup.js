@@ -5,7 +5,7 @@
 import { __setFirebaseAvailable } from '../js/firebase-available.js';
 __setFirebaseAvailable(true);
 
-if (typeof localStorage !== 'undefined' && typeof localStorage.clear !== 'function') {
+if (typeof localStorage === 'undefined' || typeof localStorage.clear !== 'function') {
   // Node.js の不完全な localStorage を完全な実装で置き換え
   const store = new Map();
   const localStorageMock = {

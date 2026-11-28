@@ -22,6 +22,77 @@ import {
  * @param {string} filter - Filter text
  * @param {string} sortBy - Sort mode
  */
+function toTimestamp(value) {
+  if (!value) return 0;
+  if (typeof value?.toDate === "function") return value.toDate().getTime();
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+function buildMandaraCardElement(mandara, { isDraggable, formatDate }) {
+  const card = document.createElement("div");
+  card.className = "mandara-card";
+  card.dataset.id = mandara.id;
+
+  const titleText = mandara.title || "無題";
+  const centerText =
+    mandara.cells && mandara.cells[5] ? mandara.cells[5] : "中心未設定";
+
+  const header = document.createElement("div");
+  header.className = "card-header";
+
+  if (isDraggable) {
+    const dragHandle = document.createElement("span");
+    dragHandle.className = "card-drag-handle";
+    dragHandle.title = "ドラッグして並び替え";
+    dragHandle.textContent = "☰";
+    header.appendChild(dragHandle);
+  }
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "card-checkbox";
+  checkbox.dataset.id = mandara.id;
+  checkbox.setAttribute("aria-label", `Select ${titleText}`);
+
+  const titleEl = document.createElement("h3");
+  titleEl.className = "card-title";
+  titleEl.textContent = titleText;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "card-delete-btn";
+  deleteBtn.dataset.id = mandara.id;
+  deleteBtn.setAttribute("aria-label", `Delete ${titleText}`);
+  deleteBtn.textContent = "×";
+
+  header.append(checkbox, titleEl, deleteBtn);
+
+  const centerEl = document.createElement("p");
+  centerEl.className = "card-center";
+  centerEl.textContent = `中心: ${centerText}`;
+
+  const tagsEl = document.createElement("div");
+  tagsEl.className = "card-tags";
+  for (const tag of mandara.tags || []) {
+    const tagSpan = document.createElement("span");
+    tagSpan.className = "tag";
+    tagSpan.textContent = tag;
+    tagsEl.appendChild(tagSpan);
+  }
+
+  const metaEl = document.createElement("div");
+  metaEl.className = "card-meta";
+  const createdSpan = document.createElement("span");
+  createdSpan.textContent = `作成: ${formatDate(mandara.createdAt)}`;
+  const updatedSpan = document.createElement("span");
+  updatedSpan.textContent = `更新: ${formatDate(mandara.updatedAt)}`;
+  metaEl.append(createdSpan, updatedSpan);
+
+  card.append(header, centerEl, tagsEl, metaEl);
+  return { card, deleteBtn };
+}
+
 export function renderMandaraList(context, filter = "", sortBy = "custom") {
   const {
     allMandaras,
@@ -39,6 +110,7 @@ export function renderMandaraList(context, filter = "", sortBy = "custom") {
 
   const isCustomSort = sortBy === "custom";
   const hasFilter = filter && filter.trim().length > 0;
+  const isDraggable = isCustomSort && !hasFilter;
 
   // Filter
   let filtered = allMandaras;
@@ -58,10 +130,12 @@ export function renderMandaraList(context, filter = "", sortBy = "custom") {
         tags.includes(lowerFilter)
       );
     });
+  } else {
+    filtered = [...allMandaras];
   }
 
   // Sort
-  if (isCustomSort && !hasFilter) {
+  if (isDraggable) {
     // Use custom order
     const orderMap = new Map(mandaraOrder.map((id, index) => [id, index]));
     filtered.sort((a, b) => {
@@ -70,24 +144,30 @@ export function renderMandaraList(context, filter = "", sortBy = "custom") {
       return indexA - indexB;
     });
   } else {
-    // Use standard sort
+    const timeCache = new Map();
+    const getTime = (m, field) => {
+      const key = `${m.id}:${field}`;
+      if (!timeCache.has(key)) {
+        timeCache.set(key, toTimestamp(m[field]));
+      }
+      return timeCache.get(key);
+    };
+
     filtered.sort((a, b) => {
       switch (sortBy) {
         case "updated-desc":
-          return new Date(b.updatedAt) - new Date(a.updatedAt);
+        case "custom":
+          return getTime(b, "updatedAt") - getTime(a, "updatedAt");
         case "updated-asc":
-          return new Date(a.updatedAt) - new Date(b.updatedAt);
+          return getTime(a, "updatedAt") - getTime(b, "updatedAt");
         case "created-desc":
-          return new Date(b.createdAt) - new Date(a.createdAt);
+          return getTime(b, "createdAt") - getTime(a, "createdAt");
         case "created-asc":
-          return new Date(a.createdAt) - new Date(b.createdAt);
+          return getTime(a, "createdAt") - getTime(b, "createdAt");
         case "title-asc":
           return (a.title || "").localeCompare(b.title || "");
         case "title-desc":
           return (b.title || "").localeCompare(a.title || "");
-        case "custom":
-          // When filtering with custom sort, fall back to updated-desc
-          return new Date(b.updatedAt) - new Date(a.updatedAt);
         default:
           return 0;
       }
@@ -95,55 +175,23 @@ export function renderMandaraList(context, filter = "", sortBy = "custom") {
   }
 
   // Render
-  listContainer.innerHTML = "";
+  listContainer.textContent = "";
   if (filtered.length === 0) {
-    listContainer.innerHTML =
-      '<p class="empty-message">マンダラが見つかりません</p>';
+    const empty = document.createElement("p");
+    empty.className = "empty-message";
+    empty.textContent = "マンダラが見つかりません";
+    listContainer.appendChild(empty);
     return;
   }
 
-  // Add/remove draggable class to list container
-  if (isCustomSort && !hasFilter) {
-    listContainer.classList.add("draggable-list");
-  } else {
-    listContainer.classList.remove("draggable-list");
-  }
+  listContainer.classList.toggle("draggable-list", isDraggable);
 
+  const fragment = document.createDocumentFragment();
   filtered.forEach((mandara) => {
-    const card = document.createElement("div");
-    card.className = "mandara-card";
-    card.dataset.id = mandara.id;
-
-    const tagsHtml = (mandara.tags || [])
-      .map((tag) => `<span class="tag">${tag}</span>`)
-      .join("");
-    const centerText =
-      mandara.cells && mandara.cells[5] ? mandara.cells[5] : "中心未設定";
-
-    // Add drag handle for custom sort mode
-    const dragHandleHtml =
-      isCustomSort && !hasFilter
-        ? '<span class="card-drag-handle" title="ドラッグして並び替え">☰</span>'
-        : "";
-
-    card.innerHTML = `
-      <div class="card-header">
-        ${dragHandleHtml}
-        <input type="checkbox" class="card-checkbox" data-id="${
-          mandara.id
-        }" aria-label="Select ${mandara.title || "無題"}">
-        <h3 class="card-title">${mandara.title || "無題"}</h3>
-        <button type="button" class="card-delete-btn" data-id="${
-          mandara.id
-        }" aria-label="Delete ${mandara.title || "無題"}">×</button>
-      </div>
-      <p class="card-center">中心: ${centerText}</p>
-      <div class="card-tags">${tagsHtml}</div>
-      <div class="card-meta">
-        <span>作成: ${formatDate(mandara.createdAt)}</span>
-        <span>更新: ${formatDate(mandara.updatedAt)}</span>
-      </div>
-    `;
+    const { card, deleteBtn } = buildMandaraCardElement(mandara, {
+      isDraggable,
+      formatDate,
+    });
 
     // Click on card (but not checkbox, delete button, or drag handle) to open
     card.addEventListener("click", (e) => {
@@ -158,17 +206,17 @@ export function renderMandaraList(context, filter = "", sortBy = "custom") {
     });
 
     // Delete button handler
-    const deleteBtn = card.querySelector(".card-delete-btn");
     deleteBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
       await deleteMandara(mandara.id);
     });
 
-    listContainer.appendChild(card);
+    fragment.appendChild(card);
   });
+  listContainer.appendChild(fragment);
 
   // Setup or disable drag and drop based on sort mode
-  if (isCustomSort && !hasFilter) {
+  if (isDraggable) {
     setupMandaraListDragAndDrop(listContainer, {
       onReorder: (fromIndex, toIndex) => {
         reorderMandara(fromIndex, toIndex);

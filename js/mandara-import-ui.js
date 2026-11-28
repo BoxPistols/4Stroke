@@ -158,6 +158,11 @@ export function initImportUI({ onImported }) {
   modal.addEventListener("click", (e) => {
     if (e.target === modal) close();
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("active")) {
+      close();
+    }
+  });
 
   fileBtn?.addEventListener("click", () => fileInput?.click());
   fileInput?.addEventListener("change", async () => {

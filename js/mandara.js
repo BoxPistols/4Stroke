@@ -37,6 +37,7 @@ import { renderApiSettings } from "./mandara-insight-api-tab.js";
 import { createTagsTodosUI } from "./mandara-tags-todos-ui.js";
 import { initSidebarSize } from "./sidebar-size.js";
 import { initMandaraViewPrefs } from "./mandara-view-prefs.js";
+import { debounce } from "./utils/debounce.js";
 
 // Controllers (初期化時に生成される)
 let insightController = null;
@@ -61,6 +62,8 @@ let focusGridId = null; // どのGridをエディタに表示しているか (�
 let allMandaras = [];
 let mandaraOrder = []; // Custom order of mandara IDs
 let saveTimer = null;
+let autoSaveMessageTimer = null;
+let toastTimer = null;
 
 // Debug helpers - accessible from browser console
 window.mandaraDebug = {
@@ -126,8 +129,9 @@ function formatDate(date) {
 function showAutoSaveMessage() {
   const message = document.getElementById("message");
   if (message) {
+    clearTimeout(autoSaveMessageTimer);
     message.classList.remove("is-hidden");
-    setTimeout(() => {
+    autoSaveMessageTimer = setTimeout(() => {
       message.classList.add("is-hidden");
     }, TIMINGS.AUTO_SAVE_MESSAGE_DURATION);
   }
@@ -138,9 +142,10 @@ function showToast(msg) {
   const toast = document.getElementById("success-toast");
   const toastMessage = document.getElementById("success-toast-message");
   if (toast && toastMessage) {
+    clearTimeout(toastTimer);
     toastMessage.textContent = msg;
     toast.classList.add("show");
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.classList.remove("show");
     }, TIMINGS.TOAST_DURATION);
   }
@@ -161,6 +166,8 @@ function refreshCellsShadow(board) {
 
 // Load mandara into UI
 function loadMandaraIntoUI(mandara) {
+  clearTimeout(saveTimer);
+  saveTimer = null;
   // v1 マンダラなら Board へ移行 (冪等・非破壊)。以降 Board を真実として扱う。
   const board = migrateMandaraToBoard(mandara);
   refreshCellsShadow(board);
@@ -211,6 +218,7 @@ function renderFocusedGrid() {
 
   const cells = getGridDisplayCells(currentMandara, focusGridId);
   container.textContent = "";
+  const fragment = document.createDocumentFragment();
 
   cells.forEach(({ position, cellId, text, isCenter, hasChild }) => {
     const wrap = document.createElement("div");
@@ -241,8 +249,10 @@ function renderFocusedGrid() {
       wrap.appendChild(btn);
     }
 
-    container.appendChild(wrap);
+    fragment.appendChild(wrap);
   });
+
+  container.appendChild(fragment);
 }
 
 // パンくず(ルート → フォーカス中Grid)を描画
@@ -252,6 +262,7 @@ function renderBreadcrumb() {
 
   const crumbs = getBreadcrumb(currentMandara, focusGridId);
   nav.textContent = "";
+  const fragment = document.createDocumentFragment();
 
   crumbs.forEach((crumb, index) => {
     if (index > 0) {
@@ -259,7 +270,7 @@ function renderBreadcrumb() {
       sep.className = "breadcrumb-sep";
       sep.setAttribute("aria-hidden", "true");
       sep.textContent = "›";
-      nav.appendChild(sep);
+      fragment.appendChild(sep);
     }
     const btn = document.createElement("button");
     btn.type = "button";
@@ -271,8 +282,10 @@ function renderBreadcrumb() {
       btn.classList.add("is-current");
       btn.setAttribute("aria-current", "true");
     }
-    nav.appendChild(btn);
+    fragment.appendChild(btn);
   });
+
+  nav.appendChild(fragment);
 
   // ルート以外を表示中のときだけ "親構造を作る" を活性化するのではなく、
   // 常に有効(どの階層からでも上位構造を作れる)。ボタンはHTML側に常設。
@@ -444,17 +457,28 @@ function getFirstMandaraByOrder() {
   return allMandaras[0];
 }
 
+// Create, persist, prepend to lists, and load a brand-new mandara
+async function createAndOpenNewMandara({ resetList = false } = {}) {
+  const newMandara = createNewMandara();
+  await Storage.saveMandara(currentUserId, newMandara);
+  if (resetList) {
+    allMandaras = [newMandara];
+    mandaraOrder = [newMandara.id];
+  } else {
+    allMandaras.unshift(newMandara);
+    mandaraOrder.unshift(newMandara.id);
+  }
+  await saveMandaraOrder();
+  loadMandaraIntoUI(newMandara);
+  return newMandara;
+}
+
 // Helper: Load first mandara or create new one
 async function loadFirstOrCreateNew() {
   if (allMandaras.length > 0) {
     loadMandaraIntoUI(getFirstMandaraByOrder());
   } else {
-    const newMandara = createNewMandara();
-    await Storage.saveMandara(currentUserId, newMandara);
-    allMandaras = [newMandara];
-    mandaraOrder = [newMandara.id];
-    await saveMandaraOrder();
-    loadMandaraIntoUI(newMandara);
+    await createAndOpenNewMandara({ resetList: true });
   }
 }
 
@@ -508,8 +532,13 @@ function renderMandaraList(filter = "", sortBy = "custom") {
   renderMandaraListView(getListViewContext(), filter, sortBy);
 }
 
-// Show list view
+// Show list view (flush pending debounced edits so list & storage stay in sync)
 function showListView() {
+  if (saveTimer && currentMandara) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    saveCurrentMandara();
+  }
   showListViewModule(() => renderMandaraList());
 }
 
@@ -661,15 +690,10 @@ function setupEventListeners() {
     newMandaraBtn.addEventListener("click", async () => {
       // Save current mandara before creating new one
       if (currentMandara) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
         await saveCurrentMandara();
       }
-
-      const newMandara = createNewMandara();
-      await Storage.saveMandara(currentUserId, newMandara);
-      allMandaras.unshift(newMandara);
-      // Add to custom order at the beginning
-      mandaraOrder.unshift(newMandara.id);
-      await saveMandaraOrder();
 
       // 別パネル (LIST / INSIGHT) を開いていると新マンダラの編集画面が
       // 隠れてしまい、作成されたことに気付きにくい。明示的に閉じる。
@@ -678,7 +702,7 @@ function setupEventListeners() {
         insightController.closeInsightPanel();
       }
 
-      loadMandaraIntoUI(newMandara); // This will update URL automatically
+      await createAndOpenNewMandara();
 
       // 編集画面の先頭にスクロールし、タイトル入力にフォーカスさせて
       // 「ここに新しいマンダラができた」ことを視覚的に伝える。
@@ -730,16 +754,19 @@ function setupEventListeners() {
     console.warn("[WARN] Search button not found");
   }
 
-  // Filter input
+  // Filter input (debounced to avoid rebuilding the card DOM on every keystroke)
   const filterInput = document.getElementById("filter-input");
   if (filterInput) {
-    filterInput.addEventListener("input", () => {
-      const sortSelect = document.getElementById("sort-select");
-      renderMandaraList(
-        filterInput.value,
-        sortSelect ? sortSelect.value : "updated-desc"
-      );
-    });
+    filterInput.addEventListener(
+      "input",
+      debounce(() => {
+        const sortSelect = document.getElementById("sort-select");
+        renderMandaraList(
+          filterInput.value,
+          sortSelect ? sortSelect.value : "updated-desc"
+        );
+      }, 150)
+    );
   }
 
   // Sort select
@@ -911,18 +938,6 @@ async function initializeApp() {
   const urlParams = new URLSearchParams(window.location.search);
   const mandaraId = urlParams.get("id");
 
-  // Helper: Get first mandara based on custom order
-  function getFirstMandara() {
-    if (mandaraOrder.length > 0) {
-      // Use custom order - find the first mandara in the order
-      const firstId = mandaraOrder[0];
-      const mandara = allMandaras.find((m) => m.id === firstId);
-      if (mandara) return mandara;
-    }
-    // Fall back to first in allMandaras (sorted by updatedAt)
-    return allMandaras[0];
-  }
-
   // If there's a specific mandara ID, load it
   if (mandaraId) {
     // Check if mandara is already in the list
@@ -946,29 +961,10 @@ async function initializeApp() {
       loadMandaraIntoUI(mandara);
       console.log("[INFO] Loaded mandara from URL:", mandaraId);
     } else {
-      // Mandara not found, load first in custom order or create new
-      if (allMandaras.length > 0) {
-        loadMandaraIntoUI(getFirstMandara());
-      } else {
-        const firstMandara = createNewMandara();
-        await Storage.saveMandara(currentUserId, firstMandara);
-        allMandaras = [firstMandara];
-        mandaraOrder = [firstMandara.id];
-        await saveMandaraOrder();
-        loadMandaraIntoUI(firstMandara);
-      }
+      await loadFirstOrCreateNew();
     }
-  } else if (allMandaras.length > 0) {
-    // Load first mandara based on custom order
-    loadMandaraIntoUI(getFirstMandara());
   } else {
-    // Create first mandara
-    const firstMandara = createNewMandara();
-    await Storage.saveMandara(currentUserId, firstMandara);
-    allMandaras = [firstMandara];
-    mandaraOrder = [firstMandara.id];
-    await saveMandaraOrder();
-    loadMandaraIntoUI(firstMandara);
+    await loadFirstOrCreateNew();
   }
 
   // Setup event listeners

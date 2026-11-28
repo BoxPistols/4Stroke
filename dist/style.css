@@ -2174,20 +2174,18 @@ body:has(.mandara-editor) {
   overflow-y: auto;
   overflow-x: hidden;
   display: block;
-  padding: 0;
+  padding: 0 12px 52px;
   height: auto;
   min-height: 100vh;
 }
 
 .mandara-editor {
-  padding: var(--spacing-xl);
+  padding: var(--spacing-lg);
   max-width: 1400px;
-  margin: 0 auto;
+  margin: var(--spacing-sm) auto 0;
   background: rgba(19, 18, 20, 0.5294117647);
   border: 1px solid rgba(223, 223, 223, 0.7607843137);
   border-radius: 12px;
-  margin-top: var(--spacing-sm);
-  margin-bottom: var(--spacing-md);
 }
 @media (max-width: 768px) {
   .mandara-editor {
@@ -2198,9 +2196,9 @@ body:has(.mandara-editor) {
 }
 
 .mandara-header {
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
   background: rgba(0, 0, 0, 0.4);
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -2340,8 +2338,8 @@ body:has(.mandara-editor) {
 .mandara-content {
   display: grid;
   grid-template-columns: 1fr 400px;
-  gap: var(--spacing-xl);
-  height: clamp(520px, 100vh - 240px, 760px);
+  gap: var(--spacing-lg);
+  height: clamp(360px, 100vh - 280px, 740px);
   align-items: stretch;
   transition: grid-template-columns 0.2s ease;
 }
@@ -2566,17 +2564,17 @@ body[data-sidebar-size=wide] .mandara-content {
   grid-template-rows: repeat(3, 1fr);
   gap: var(--spacing-md);
   height: 100%;
-  min-height: 520px;
+  min-height: 0;
 }
 @media (max-width: 1024px) {
   .mandara-grid {
     height: auto;
-    min-height: 520px;
+    min-height: 480px;
   }
 }
 @media (max-width: 768px) {
   .mandara-grid {
-    min-height: 400px;
+    min-height: 360px;
     gap: var(--spacing-sm);
   }
 }
@@ -2628,6 +2626,9 @@ body[data-sidebar-size=wide] .mandara-content {
 .mandara-cell-wrap .mandara-cell {
   width: 100%;
   box-sizing: border-box;
+}
+.mandara-cell-wrap .mandara-cell:not(.mandara-center) {
+  padding-right: 36px;
 }
 
 .cell-expand-btn {
@@ -3183,13 +3184,8 @@ body[data-cell-font-size=large] {
 }
 .list-controls .filter-input {
   flex: 1;
-  min-width: 70vw;
+  min-width: 0;
   padding: 8px 12px;
-}
-@media (max-width: 768px) {
-  .list-controls .filter-input {
-    min-width: unset;
-  }
 }
 .list-controls .filter-input::placeholder {
   color: rgba(255, 255, 255, 0.5);
@@ -3453,8 +3449,28 @@ body[data-cell-font-size=large] {
     gap: var(--spacing-xs);
     font-size: 0.8rem;
   }
+  body:has(.mandara-editor) {
+    --mandara-cell-font-size: 16px;
+    --mandara-cell-placeholder-font-size: 14px;
+    --mandara-cell-center-font-size: 18px;
+    --mandara-cell-center-placeholder-font-size: 15px;
+    --mandara-memo-font-size: 14px;
+  }
+  body[data-cell-font-size=small] {
+    --mandara-cell-font-size: 13px;
+    --mandara-cell-placeholder-font-size: 12px;
+    --mandara-cell-center-font-size: 15px;
+    --mandara-cell-center-placeholder-font-size: 13px;
+    --mandara-memo-font-size: 13px;
+  }
+  body[data-cell-font-size=large] {
+    --mandara-cell-font-size: 20px;
+    --mandara-cell-placeholder-font-size: 16px;
+    --mandara-cell-center-font-size: 24px;
+    --mandara-cell-center-placeholder-font-size: 18px;
+    --mandara-memo-font-size: 16px;
+  }
   .mandara-content {
-    flex-direction: column;
     gap: var(--spacing-lg);
   }
   .mandara-grid {
@@ -3463,12 +3479,11 @@ body[data-cell-font-size=large] {
     min-height: auto;
   }
   .mandara-cell {
-    font-size: 16px;
     padding: var(--spacing-sm);
     min-height: 80px;
   }
-  .mandara-cell.mandara-center {
-    font-size: 18px;
+  .mandara-cell-wrap .mandara-cell:not(.mandara-center) {
+    padding-right: 32px;
   }
   .mandara-memo-area {
     padding: var(--spacing-md);
@@ -3476,7 +3491,6 @@ body[data-cell-font-size=large] {
   }
   .mandara-memo {
     min-height: 120px;
-    font-size: 14px;
     padding: var(--spacing-md);
   }
   .tag-input,
@@ -3484,9 +3498,9 @@ body[data-cell-font-size=large] {
     padding: 10px 12px;
     font-size: 14px;
   }
-  .tag-item {
+  .tags-section .tag {
     font-size: 13px;
-    padding: 8px 12px;
+    padding: 4px 6px 4px 10px;
   }
   .todo-item {
     padding: 8px 10px;
@@ -3515,13 +3529,13 @@ body[data-cell-font-size=large] {
   .list-controls .filter-input {
     width: 100%;
   }
-  .mandara-list-item {
+  .mandara-card {
     padding: var(--spacing-md);
   }
-  .mandara-list-item .card-title {
+  .mandara-card .card-title {
     font-size: 1rem;
   }
-  .mandara-list-item .card-center {
+  .mandara-card .card-center {
     font-size: 13px;
   }
 }
