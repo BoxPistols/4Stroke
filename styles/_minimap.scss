@@ -64,21 +64,23 @@
 
 // Minimap note card
 .minimap-note {
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 12, 26, 0.34);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-lg);
   padding: 12px;
   min-height: 200px;
   display: flex;
   flex-direction: column;
   cursor: move;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast),
+    transform var(--transition-fast), box-shadow var(--transition-fast);
   position: relative;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255, 255, 255, 0.38);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
 
   &.dragging {
@@ -169,7 +171,7 @@
 
   // Color coding by stroke type (same as main view)
   &.stroke-1 {
-    border-left: 4px solid var(--color4);
+    border-color: rgba(102, 217, 239, 0.35);
     .minimap-note-header .note-title,
     .minimap-note-content textarea {
       color: var(--color4);
@@ -177,7 +179,7 @@
   }
 
   &.stroke-2 {
-    border-left: 4px solid var(--color2);
+    border-color: rgba(166, 226, 46, 0.35);
     .minimap-note-header .note-title,
     .minimap-note-content textarea {
       color: var(--color2);
@@ -185,7 +187,7 @@
   }
 
   &.stroke-3 {
-    border-left: 4px solid var(--color3);
+    border-color: rgba(253, 151, 31, 0.35);
     .minimap-note-header .note-title,
     .minimap-note-content textarea {
       color: var(--color3);
@@ -193,7 +195,7 @@
   }
 
   &.stroke-4 {
-    border-left: 4px solid var(--color1);
+    border-color: rgba(249, 38, 114, 0.35);
     .minimap-note-header .note-title,
     .minimap-note-content textarea {
       color: var(--color1);

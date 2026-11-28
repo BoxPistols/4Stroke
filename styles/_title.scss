@@ -76,7 +76,8 @@ h3 {
 // garage-head
 h2.garage-title {
   margin: 0 16px 8px;
-
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 14px rgba(102, 217, 239, 0.45);
   font-size: 28px;
 }
 .garage-head {
@@ -94,15 +95,21 @@ input.stroke-title {
   text-align: center;
 
   color: #fff;
-  border: none;
-  border: 1px solid #f8f8ff;
+  border: 1px solid rgba(102, 217, 239, 0.45);
   border-radius: 1em;
   outline: none;
-  background: #fff2;
+  background: rgba(10, 12, 26, 0.36);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 10px rgba(102, 217, 239, 0.15);
 
   font-size: 1.3em;
 
   filter: drop-shadow(1px 1px 0px black);
+
+  &:focus {
+    border-color: var(--color4);
+    box-shadow: 0 0 14px rgba(102, 217, 239, 0.4);
+  }
 }
 .title-delete {
   margin-left: 2px;

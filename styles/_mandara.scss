@@ -16,9 +16,13 @@ body:has(.mandara-editor) {
   padding: var(--spacing-lg);
   max-width: 1400px;
   margin: var(--spacing-sm) auto 0;
-  background: #13121487;
-  border: 1px solid #dfdfdfc2;
+  background: rgba(10, 12, 26, 0.45);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(102, 217, 239, 0.28);
   border-radius: 12px;
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(174, 129, 255, 0.14),
+    inset 0 1px 0 rgba(102, 217, 239, 0.12);
 
   @media (max-width: 768px) {
     padding: var(--spacing-md);
@@ -29,10 +33,10 @@ body:has(.mandara-editor) {
 
 .mandara-header {
   margin-bottom: var(--spacing-md);
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(8, 10, 22, 0.36);
   padding: var(--spacing-md) var(--spacing-lg);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(102, 217, 239, 0.18);
 
   .mandara-title-input {
     width: 100%;
@@ -343,8 +347,8 @@ body:has(.mandara-editor) {
   flex-wrap: wrap;
   margin-bottom: var(--spacing-md);
   padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-glass);
-  border: 1px solid var(--border-normal);
+  background: rgba(8, 10, 22, 0.36);
+  border: 1px solid rgba(102, 217, 239, 0.22);
   border-radius: var(--radius-md);
 
   @media (max-width: 768px) {
@@ -419,39 +423,56 @@ body:has(.mandara-editor) {
 }
 
 .mandara-cell {
-  background: var(--bg-glass);
-  border: 1px solid var(--border-normal);
+  background: rgba(12, 16, 32, 0.32);
+  border: 1px solid rgba(174, 129, 255, 0.26);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
   color: var(--color-white);
   font-family: var(--font-japanese);
   font-size: var(--mandara-cell-font-size);
   resize: none;
-  transition: all var(--transition-normal);
+  transition: border-color var(--transition-normal),
+    background-color var(--transition-normal),
+    box-shadow var(--transition-normal);
   height: 100%;
   line-height: 1.5;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.42);
     font-size: var(--mandara-cell-placeholder-font-size);
+  }
+
+  &:hover {
+    border-color: rgba(102, 217, 239, 0.45);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--color-accent);
-    background: rgba(201, 181, 213, 0.35);
-    box-shadow: var(--shadow-focus);
+    border-color: var(--color4);
+    background: rgba(12, 16, 32, 0.48);
+    box-shadow: 0 0 14px rgba(102, 217, 239, 0.24), var(--shadow-focus);
   }
 
   &.mandara-center {
-    background: rgba(174, 129, 255, 0.2);
-    border-color: var(--color-accent);
+    background: linear-gradient(
+      135deg,
+      rgba(174, 129, 255, 0.22),
+      rgba(102, 217, 239, 0.12)
+    );
+    border-color: rgba(174, 129, 255, 0.65);
+    box-shadow: 0 0 18px rgba(174, 129, 255, 0.2),
+      inset 0 0 18px rgba(102, 217, 239, 0.08);
     font-weight: bold;
     font-size: var(--mandara-cell-center-font-size);
     text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    &:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 22px rgba(174, 129, 255, 0.38);
+    }
 
     &::placeholder {
       font-weight: bold;
@@ -538,11 +559,12 @@ body[data-cell-font-size="large"] {
 
 // Memo Area — グリッドと同じ高さで内部スクロール
 .mandara-memo-area {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(8, 10, 22, 0.38);
+  border: 1px solid rgba(174, 129, 255, 0.24);
   border-radius: var(--radius-lg);
   padding: var(--spacing-xl);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(102, 217, 239, 0.08);
   // サイドバー内スクロール (TODOやタグが増えても親は伸びない)
   overflow-y: auto;
   height: 100%;
@@ -1196,7 +1218,7 @@ body[data-cell-font-size="large"] {
     padding: var(--spacing-sm) var(--spacing-md);
     background: rgba(174, 129, 255, 0.15);
     border-radius: var(--radius-sm);
-    border-left: 3px solid var(--color-accent);
+    border: 1px solid rgba(174, 129, 255, 0.35);
   }
 
   .card-tags {

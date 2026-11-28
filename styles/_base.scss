@@ -183,17 +183,37 @@ body {
 
     color: white;
     background-image: linear-gradient(
-        45deg,
-        rgba(purple, 0.82),
-        rgba(blue, 0.82)
+        135deg,
+        rgba(12, 8, 32, 0.74),
+        rgba(52, 10, 82, 0.66) 52%,
+        rgba(8, 28, 68, 0.72)
       ),
       url("https://picsum.photos/1200/800/?image=133");
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
-    background-size: cover;
 
     backdrop-filter: blur(6px);
+  }
+
+  // Subtle cyberpunk HUD grid + CRT scanline overlay (non-interactive)
+  &:after {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      linear-gradient(rgba(102, 217, 239, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(174, 129, 255, 0.035) 1px, transparent 1px);
+    background-size: 100% 4px, 40px 40px, 40px 40px;
   }
 }
 
