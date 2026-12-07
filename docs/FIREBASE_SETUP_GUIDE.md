@@ -234,9 +234,9 @@ users (collection)
 
 ```javascript
 // Firebase SDK v10 (モジュール版)
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 // TODO: Firebaseコンソールから取得した設定を貼り付け
 const firebaseConfig = {
@@ -277,7 +277,7 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
 // Googleログイン
 export async function loginWithGoogle() {
@@ -363,7 +363,7 @@ import {
   deleteDoc,
   collection,
   writeBatch
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 // ユーザーのドキュメント参照を取得
 function getUserDocRef(userId, garageId) {
