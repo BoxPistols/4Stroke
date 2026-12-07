@@ -11,7 +11,7 @@ import {
   getDocs,
   query,
   orderBy
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { normalizeGarageId } from './utils/garage-id-utils.js';
 import { GARAGE } from './constants.js';
 

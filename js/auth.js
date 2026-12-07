@@ -33,7 +33,7 @@ import {
   signOut,
   onAuthStateChanged,
   linkWithCredential
-} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
 // デバッグ情報をログ出力
 console.log('[DEBUG] auth.js loaded');
