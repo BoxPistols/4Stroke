@@ -115,9 +115,9 @@ Firebaseで承認済みドメインを追加する必要があります。
 
    # firebase-config.jsを環境変数から生成
    cat > js/firebase-config.js <<EOF
-   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-   import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-   import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+   import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+   import { getAuth } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+   import { getFirestore } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
    const firebaseConfig = {
      apiKey: "${FIREBASE_API_KEY}",

@@ -27,8 +27,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'https://cdn.jsdelivr.net/npm/marked@12.0.0/lib/marked.esm.js': 'marked',
-      'https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.es.mjs': 'dompurify',
+      'https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js': 'marked',
+      'https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs': 'dompurify',
     },
   },
 });

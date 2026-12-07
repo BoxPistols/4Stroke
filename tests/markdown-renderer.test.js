@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// DOMPurify 3.5系はhappy-domで先頭の<h1>を落とす（実ブラウザとjsdomでは残る）ため、このファイルはjsdomで実行する
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { initMarkdownRenderer, getPreview, isPreviewMode, updatePreviewIfActive } from '../js/markdown-renderer.js';
 
