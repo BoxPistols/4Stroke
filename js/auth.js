@@ -1,6 +1,6 @@
 // Firebase Authentication モジュール
 import { auth } from './firebase-config.js';
-import { CONFIG } from './config.js';
+import { isAllowedGoogleEmail } from './config.js';
 
 /**
  * Firebase 認証が利用可能かチェック (auth が null でないこと)
@@ -37,8 +37,6 @@ import {
 
 // デバッグ情報をログ出力
 console.log('[DEBUG] auth.js loaded');
-console.log('[DEBUG] CONFIG:', CONFIG);
-console.log('[DEBUG] ALLOWED_GOOGLE_EMAIL:', CONFIG.ALLOWED_GOOGLE_EMAIL);
 
 /**
  * iOS PWAスタンドアロンモードかどうかを検出
@@ -92,7 +90,7 @@ export async function loginWithGoogle() {
     const userEmail = result.user.email;
 
     // メールアドレスをチェック
-    if (userEmail !== CONFIG.ALLOWED_GOOGLE_EMAIL) {
+    if (!(await isAllowedGoogleEmail(userEmail))) {
       // 許可されていないメールアドレスの場合はサインアウト
       await signOut(requireAuth());
       console.error('❌ このGoogleアカウントはアクセス権限がありません:', userEmail);
@@ -177,7 +175,7 @@ export async function handleRedirectResult() {
       // Google認証の場合、メールアドレスをチェック
       const isGoogle = result.providerId === 'google.com' ||
         user.providerData.some(p => p.providerId === 'google.com');
-      if (isGoogle && user.email !== CONFIG.ALLOWED_GOOGLE_EMAIL) {
+      if (isGoogle && !(await isAllowedGoogleEmail(user.email))) {
         await signOut(requireAuth());
         console.error('❌ このGoogleアカウントはアクセス権限がありません:', user.email);
         throw { code: 'auth/access-denied' };
