@@ -1,18 +1,9 @@
 // AI Config - 共有APIキーの解決
 //
-// 仕組み:
-//   1. プロジェクトルートの .env に GEMINI_API_KEY / OPENAI_API_KEY を記載
-//   2. `npm run generate:keys` で js/ai-keys.generated.js を生成 (gitignored)
-//   3. このファイルがそれを import して公開する
-//
-// .env または js/ai-keys.generated.js が存在しない場合は空文字を返し、
-// ユーザー自身のAPIキー入力 or ローカル分析にフォールバックする。
-//
-// ⚠️ セキュリティ注意:
-//   生成されるキーはクライアントJSに埋め込まれるため誰でも抽出可能です。
-//   本番利用時は Google AI Studio / OpenAI で以下の制限を必ずかけてください:
-//   - HTTP Referrer 制限 (ドメインをホワイトリスト)
-//   - 日次/月次クォータ制限
+// 共有キーは配信していない。ビルドで埋め込むと誰でも抽出できるため、
+// scripts/generate-config.js は AI のキーを書き出さない。
+// ここは空文字を返し、ユーザー自身のAPIキー入力 or ローカル分析に
+// フォールバックする。共有キーを復活させるときは、サーバー側の中継を使うこと。
 
 let cachedKeys = null;
 

@@ -17,9 +17,9 @@
 | Key | 値の例 | 必須 | 環境 |
 |-----|-------|------|------|
 | `ALLOWED_GOOGLE_EMAIL` | `your@gmail.com` | **⚠️ 必須** (Googleログイン用) | Production / Preview / Development |
-| `GEMINI_API_KEY` | `AIza...` | オプション (AI分析用の共有キー) | Production / Preview |
-| `OPENAI_API_KEY` | `sk-proj-...` | オプション (OpenAI利用時) | Production / Preview |
 | `ACTIVE_AI_PROVIDER` | `gemini` or `openai` | オプション (デフォルト: `gemini`) | Production / Preview |
+
+AIのAPIキーは設定しない。配信ファイルに入ると誰でも読めるため、ユーザーが画面から自分のキーを入れる方式だけにしている。
 
 **設定後の反映手順**:
 1. 環境変数を追加
